@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071a35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Aradhy's Chess Quest</title>
+<style>
+:root{color-scheme:dark;--bg:#061329;--panel:#0d2342;--line:#1e4770;--muted:#a9bfd8;--blue:#43a5ff;--green:#42dfa0;--white:#f3f8ff;--gold:#ffd166}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(circle at 12% -8%,#164b83 0,transparent 38%),radial-gradient(circle at 100% 25%,#075b50 0,transparent 28%),var(--bg);background-attachment:fixed;color:var(--white);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:760px;margin:auto;padding:max(18px,env(safe-area-inset-top)) 16px max(48px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(30px,7vw,44px);margin:0 0 6px;letter-spacing:-1px;line-height:1.05}
+h2{margin:0;font-size:19px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.4px;font-size:15px}
+.brand svg{width:40px;height:40px;flex:none}
+.pill{border:1px solid #28618a;background:#0b2b4c;border-radius:999px;padding:7px 12px;color:#8bd1ff;font-size:12px;font-weight:800;white-space:nowrap}
+.pill.off{color:#ffd166;border-color:#7a6320;background:#2b2410}
+.hero{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;margin:26px 0 18px}
+.hero .logo{width:96px;height:96px;filter:drop-shadow(0 10px 18px #0007)}
+.sub{color:var(--muted);margin:0}
+.card{background:linear-gradient(145deg,#102c50ed,#0a1d37f2);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 14px 36px #0005}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.muted{color:var(--muted)}
+.label{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.4px}
+.big{font-size:36px;font-weight:900;color:var(--green);letter-spacing:-1px;line-height:1.15}
+.bar{height:10px;background:#183657;border-radius:99px;overflow:hidden;margin:12px 0 8px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--green));width:0;transition:width .5s}
+button,a.btn{border:0;border-radius:13px;padding:12px 16px;min-height:46px;background:linear-gradient(100deg,#2385e8,#22c88b);color:#04182b;font:inherit;font-weight:900;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.secondary,a.secondary{background:#17395d;color:#eaf5ff;border:1px solid #31618b}
+button:disabled{opacity:.6;cursor:default}
+button:active,a.btn:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.notice{font-size:14px;line-height:1.55;color:#c3d3e5;margin:10px 0 0}
+.success{color:var(--green);font-weight:800}
+.videoNum{font-size:15px;color:#cfe3f7;font-weight:700;margin:12px 0 0}
+.confirm{margin-top:14px;padding:14px;border:1px dashed #3f7fb0;border-radius:14px;background:#0a2240}
+.confirm p{margin:0 0 4px;font-weight:800}
+
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;list-style:none;padding:0;margin:14px 0 0;text-align:center}
+.week .dot{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;border:2px solid #24527c;background:#0a2240;font-size:20px;color:#04182b}
+.week li.done .dot{background:linear-gradient(135deg,#2385e8,#22c88b);border-color:#42dfa0}
+.week li.today .dot{border-color:var(--gold)}
+.week .dl{display:block;font-size:11px;color:var(--muted);margin-top:4px;font-weight:700}
+.week li.today .dl{color:var(--gold)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:#0a2240;border:1px solid #1d4468;border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:22px;color:var(--white)}
+.stat span{font-size:12px;color:var(--muted)}
+
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:14px}
+.badge{border:1px solid #24527c;border-radius:14px;padding:12px;background:#0a2240;text-align:center}
+.badge .ic{font-size:28px;filter:grayscale(1) opacity(.35)}
+.badge.on{border-color:var(--gold);background:linear-gradient(160deg,#2a2a12,#0a2240)}
+.badge.on .ic{filter:none}
+.badge b{display:block;font-size:14px;margin-top:4px}
+.badge span{font-size:12px;color:var(--muted)}
+
+.field{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+input[type=time]{background:#071a31;color:#fff;border:1px solid #31618b;padding:11px;border-radius:10px;font:inherit}
+textarea{width:100%;min-height:70px;margin-top:12px;background:#071a31;color:#fff;border:1px solid #31618b;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,monospace}
+ol.plan{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+ol.plan li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;background:#0a2240;border:1px solid #1d4468;border-radius:14px;padding:10px 12px}
+ol.plan .min{font-weight:900;color:var(--green);font-size:18px;text-align:center;line-height:1}
+ol.plan .min small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+ol.plan b{display:block}
+ol.plan span{font-size:14px;color:#c3d3e5}
+footer{text-align:center;color:#7893b2;font-size:12px;margin-top:26px}
+
+/* celebration */
+.px{position:fixed;width:10px;height:10px;pointer-events:none;z-index:50;animation:fly 1.1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.xpPop{position:fixed;z-index:51;font-weight:900;font-size:26px;color:var(--gold);pointer-events:none;text-shadow:2px 2px 0 #061329;animation:rise 1.2s ease-out forwards}
+@keyframes rise{to{transform:translateY(-70px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.px,.xpPop{animation:none;opacity:0}.bar>i{transition:none}}
+@media (max-width:420px){.big{font-size:30px}.hero .logo{width:76px;height:76px}.brand span{font-size:13px}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 512 512"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset=".5" stop-color="#143e68"/><stop offset=".5" stop-color="#0e6c5b"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#lg)"/><rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#235b86" stroke-width="10"/><svg x="144.9" y="106.0" width="222.2" height="300" viewBox="88 56 80 108">
+<path fill="#f3f8ff" opacity="1.000000" stroke="none" d="
+M139.579102,110.533524 
+	C130.002960,124.015373 120.642532,137.208221 111.282112,150.401062 
+	C110.816216,150.188110 110.350327,149.975159 109.884438,149.762207 
+	C110.117050,141.830170 107.897850,133.921814 113.921715,126.373085 
+	C122.106636,116.116257 129.239700,105.020973 136.843750,94.299385 
+	C142.868637,85.804398 140.347549,79.826675 128.924362,77.451233 
+	C130.689545,78.520103 131.836319,79.056213 132.797485,79.824532 
+	C136.539703,82.815948 137.149353,86.765991 134.395340,90.697258 
+	C129.145569,98.191101 123.757156,105.588326 118.551208,113.112091 
+	C116.801598,115.640678 114.612228,116.755348 111.740616,115.877640 
+	C108.877869,115.002632 109.738091,112.353371 109.720993,110.339447 
+	C109.639069,100.687271 109.418564,91.023720 109.792786,81.385384 
+	C109.987396,76.373199 108.648041,72.734352 104.374786,70.051598 
+	C103.072304,69.233887 101.457962,68.390724 101.099350,66.488808 
+	C102.264839,65.047279 103.862587,65.647858 105.250122,65.641029 
+	C113.238289,65.601730 121.230659,65.494171 129.214417,65.695305 
+	C142.001648,66.017418 152.248306,76.353836 152.345001,88.611130 
+	C152.365814,91.250092 151.673584,93.471817 150.163620,95.575470 
+	C146.672058,100.439819 143.246918,105.351837 139.579102,110.533524 
+z"></path>
+<path fill="#f3f8ff" opacity="1.000000" stroke="none" d="
+M146.205566,128.133270 
+	C143.442642,132.112000 140.859863,135.778748 138.321411,139.475937 
+	C138.072083,139.839096 138.095016,140.389175 137.804184,141.691788 
+	C141.278214,141.691788 144.522415,141.786697 147.758362,141.664139 
+	C150.783722,141.549561 152.380402,142.483490 152.344513,145.872025 
+	C152.201950,159.331207 153.581985,157.062424 141.451401,157.223251 
+	C133.807693,157.324600 126.161552,157.261856 118.516609,157.238419 
+	C116.747200,157.233002 114.900581,157.490295 112.358871,155.883987 
+	C125.256218,137.667740 137.998322,119.670738 150.740417,101.673737 
+	C151.172729,101.859680 151.605042,102.045616 152.037354,102.231552 
+	C152.447678,111.204666 154.101334,120.416870 146.205566,128.133270 
+z"></path>
+<path fill="#f3f8ff" opacity="1.000000" stroke="none" d="
+M144.366669,173.701416 
+	C140.821075,174.133240 143.017639,176.047440 143.784592,176.727570 
+	C146.651810,179.270294 147.860947,183.741684 152.617676,184.218094 
+	C153.542984,184.310776 154.314255,185.941803 155.378952,187.106522 
+	C156.494797,183.958267 154.398392,182.531708 152.860336,180.941315 
+	C150.945114,178.960907 149.453079,176.867722 149.716904,173.910156 
+	C150.017059,170.545441 151.743225,168.764038 155.167130,168.684677 
+	C157.566559,168.629059 159.404510,169.500595 160.308884,171.823746 
+	C160.729858,172.905167 161.170609,174.116592 160.041687,175.047379 
+	C158.025696,176.709503 156.523773,174.673752 154.798553,173.666397 
+	C154.249329,176.655289 156.327179,177.662521 157.538330,179.061035 
+	C158.984161,180.730560 160.333023,182.437546 160.691895,184.633011 
+	C161.240982,187.992157 160.144608,190.666138 156.642654,191.598450 
+	C152.887680,192.598145 150.621246,190.781387 149.562485,187.243362 
+	C146.410187,192.414520 141.321503,193.499893 138.847610,189.412292 
+	C137.923645,187.885635 136.850113,185.879898 138.862900,184.507294 
+	C140.752502,183.218719 141.852692,184.669235 142.630920,186.364395 
+	C142.775558,186.679428 143.385117,186.781021 144.095474,187.140900 
+	C144.839615,184.315353 142.997009,182.947937 141.580704,181.486832 
+	C139.928986,179.782883 138.384476,178.011154 138.017822,175.606400 
+	C137.576584,172.712524 138.399139,170.143600 141.309296,169.065659 
+	C143.756271,168.159317 146.302887,168.362976 148.066452,170.737137 
+	C148.985031,171.973770 149.788162,173.584518 148.532272,174.824158 
+	C147.068390,176.269073 145.501114,175.852463 144.366669,173.701416 
+z"></path>
+<path fill="#f3f8ff" opacity="1.000000" stroke="none" d="
+M116.924553,169.225494 
+	C119.084183,171.686584 117.074966,175.027557 119.279839,177.358505 
+	C121.600327,175.729385 120.411667,173.526169 120.768066,171.713257 
+	C121.040695,170.326431 121.283699,169.058777 123.037819,169.005325 
+	C124.835663,168.950531 125.297264,170.189148 125.306282,171.618744 
+	C125.342926,177.427444 125.330910,183.236664 125.295113,189.045425 
+	C125.287361,190.304504 124.834160,191.346985 123.326042,191.412872 
+	C121.635490,191.486679 121.057594,190.477142 120.823029,188.969864 
+	C120.509789,186.956970 121.416809,184.693130 119.681076,182.621643 
+	C117.232964,184.304550 118.383644,186.655670 118.103897,188.570160 
+	C117.867752,190.186295 117.569000,191.622711 115.559326,191.529343 
+	C113.749252,191.445221 113.605507,190.048752 113.599113,188.646255 
+	C113.573410,183.003113 113.547729,177.359970 113.526283,171.716827 
+	C113.518509,169.669800 114.337509,168.541824 116.924553,169.225494 
+z"></path>
+<path fill="#f3f8ff" opacity="1.000000" stroke="none" d="
+M100.934883,176.314453 
+	C101.710762,170.063675 103.487259,168.129684 107.635559,168.726639 
+	C108.583275,168.863022 109.570328,169.246048 110.371864,169.771133 
+	C112.097939,170.901825 112.404785,172.697968 112.239449,174.616806 
+	C112.148369,175.673904 111.796761,176.576187 110.642494,176.863281 
+	C108.398438,177.421478 108.349106,174.873871 106.673897,174.002380 
+	C104.389816,178.227722 106.171585,182.378174 106.247383,186.517181 
+	C106.824844,186.477493 107.247803,186.576141 107.395981,186.417740 
+	C108.447975,185.293213 107.818565,182.904068 110.148422,182.736038 
+	C111.016113,182.673447 111.895126,182.844147 112.094162,183.844025 
+	C112.490242,185.833755 112.595757,187.844772 111.217941,189.550354 
+	C109.748024,191.369965 107.811836,192.224548 105.486816,191.678589 
+	C103.156998,191.131485 101.594292,189.542999 101.366158,187.204254 
+	C101.028732,183.744980 101.057831,180.249954 100.934883,176.314453 
+z"></path>
+<path fill="#f3f8ff" opacity="1.000000" stroke="none" d="
+M126.739822,179.008392 
+	C126.736938,177.522644 126.732895,176.523834 126.741203,175.525146 
+	C126.795486,169.000137 128.990234,167.256882 135.213669,168.718094 
+	C136.262512,168.964355 137.152328,169.217346 137.197327,170.496231 
+	C137.237152,171.628525 136.762131,172.474075 135.635010,172.723862 
+	C130.575516,173.845230 128.575378,175.237823 134.762024,178.287704 
+	C136.794342,179.289612 136.407669,181.281281 134.301071,181.932404 
+	C132.213669,182.577621 131.048096,183.406754 131.397415,185.707626 
+	C131.726547,187.875671 133.391235,187.543274 134.855270,187.600632 
+	C136.200546,187.653351 137.108276,188.201553 137.101990,189.679932 
+	C137.095383,191.231140 136.007614,191.442398 134.758011,191.655914 
+	C128.232529,192.770828 126.734085,191.548645 126.744431,184.988510 
+	C126.747314,183.157471 126.744553,181.326447 126.739822,179.008392 
+z"></path>
+<path fill="#f3f8ff" opacity="1.000000" stroke="none" d="
+M121.861282,197.255463 
+	C122.163704,200.791779 121.070259,202.886551 117.496292,202.254471 
+	C115.171532,201.843323 114.287407,200.071640 114.697983,197.831635 
+	C115.301468,194.539154 118.420044,194.145584 121.861282,197.255463 
+z"></path>
+<path fill="#f3f8ff" opacity="1.000000" stroke="none" d="
+M136.297668,195.994415 
+	C139.277283,194.902466 139.015884,196.964767 138.872559,198.494720 
+	C138.696381,200.375595 137.948410,202.064575 135.716599,202.386337 
+	C134.061081,202.625000 132.656555,202.074707 132.065018,200.495331 
+	C131.434799,198.812714 131.083115,197.005737 132.310867,195.438751 
+	C134.980774,194.590240 133.635971,198.167252 135.536667,198.168915 
+	C135.738297,197.501129 135.927673,196.873917 136.297668,195.994415 
+z"></path>
+<path fill="#f3f8ff" opacity="1.000000" stroke="none" d="
+M141.530334,195.674271 
+	C143.878311,194.454346 145.805344,194.555191 146.838318,196.729248 
+	C147.526352,198.177353 147.730804,199.954498 146.566101,201.371902 
+	C145.628098,202.513458 144.146942,202.569946 142.931305,202.133560 
+	C139.610458,200.941467 140.801819,198.325546 141.530334,195.674271 
+z"></path>
+<path fill="#f3f8ff" opacity="1.000000" stroke="none" d="
+M127.199066,197.774612 
+	C128.052917,199.123627 128.819458,200.123398 129.797455,201.398987 
+	C128.064880,202.627609 126.280281,202.884506 124.877357,201.598862 
+	C122.789108,199.685165 123.848839,197.468628 124.619247,195.450592 
+	C126.647148,195.070282 126.752785,196.382202 127.199066,197.774612 
+z"></path>
+</svg></symbol></svg>
+<main>
+<div class="top">
+ <div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg><span>ARADHY'S CHESS QUEST</span></div>
+ <div class="pill" id="net">✦ Premium mode</div>
+</div>
+
+<section class="hero">
+ <div><h1>Level up, Aradhy.</h1><p class="sub">One lesson a day. One stronger player every day.</p></div>
+ <svg class="logo" role="img" aria-label="Chess Quest knight logo"><use href="#logo"/></svg>
+</section>
+
+<section class="card" aria-labelledby="h-streak">
+ <div class="row"><div><div class="label" id="h-streak">VIDEO WATCH STREAK 🔥</div><div class="big" id="streak">0 days</div></div><div style="text-align:right"><div class="label">TOTAL XP</div><div class="big" id="xp">0</div></div></div>
+ <ul class="week" id="week" aria-label="Last 7 days"></ul>
+ <div class="bar" role="progressbar" aria-label="Progress to next rank" id="rankBarWrap"><i id="progress"></i></div>
+ <div class="row muted" style="font-size:14px"><span id="rankNext"></span><span id="level"></span></div>
+ <div class="stats">
+  <div class="stat"><b id="sBest">0</b><span>Best streak</span></div>
+  <div class="stat"><b id="sTotal">0</b><span>Videos watched</span></div>
+  <div class="stat"><b id="sWeek">0/7</b><span>This week</span></div>
+ </div>
+ <p class="notice">Your streak grows only when you press <b>“I watched today’s video”</b> and confirm. No checklist ticks, no accidental streaks.</p>
+</section>
+
+<section class="card" aria-labelledby="h-lesson">
+ <div class="row"><h2 id="h-lesson">🎬 Today's Chess Lesson</h2><span class="pill" id="dateLabel"></span></div>
+ <p class="videoNum" id="videoText"></p>
+ <p class="notice">Watch the next lesson in the Robert Ramirez course playlist. Come back here when you finish.</p>
+ <div class="actions">
+  <a class="btn" href="https://youtube.com/playlist?list=PLBRObSmbZluSo6h0AySyeZRdlQzEhr2XL" target="_blank" rel="noopener">▶ Open chess playlist</a>
+  <button id="watched">✓ I watched today's video</button>
+ </div>
+ <div class="confirm" id="confirm" hidden>
+  <p>Did you watch the whole video?</p>
+  <div class="actions" style="margin-top:10px"><button id="yes">Yes, I watched it</button><button class="secondary" id="no">Not yet</button></div>
+ </div>
+ <p id="watchStatus" class="notice" aria-live="polite"></p>
+</section>
+
+<section class="card">
+ <h2>⚔️ Daily Training Plan</h2>
+ <ol class="plan">
+  <li><div class="min">10<small>min</small></div><div><b>Tactics</b><span>5–10 puzzles. Calculate before you move.</span></div></li>
+  <li><div class="min">20<small>min</small></div><div><b>Play</b><span>One 10+5 rapid game.</span></div></li>
+  <li><div class="min">10<small>min</small></div><div><b>Review</b><span>Find 2 mistakes and 1 good move.</span></div></li>
+  <li><div class="min">20<small>min</small></div><div><b>Learn</b><span>Watch today's playlist lesson.</span></div></li>
+ </ol>
+</section>
+
+<section class="card">
+ <div class="row"><h2>🏅 Badges</h2><span class="muted" id="badgeCount"></span></div>
+ <div class="badges" id="badges"></div>
+</section>
+
+<section class="card">
+ <h2>🏆 30-Day Pixel Quest</h2>
+ <div class="big"><span id="daysDone">0</span><span style="font-size:16px;color:#b9cde2"> / 30 videos watched</span></div>
+ <div class="bar"><i id="challengeBar"></i></div>
+ <p class="notice" id="questText">Each completed video earns 100 XP. Reach 5 videos for Knight, 10 for Bishop, 15 for Rook, 20 for Queen, 25 for King.</p>
+</section>
+
+<section class="card">
+ <h2>⏰ Daily Reminder</h2>
+ <div class="field" style="margin-top:12px"><label>Reminder time <input type="time" id="reminderTime" value="19:00"></label><button id="saveReminder">Save time</button></div>
+ <div class="actions"><button class="secondary" id="enableNotif">Enable notifications</button><button class="secondary" id="testNotif">Test reminder</button><button class="secondary" id="install" hidden>Install app</button></div>
+ <p class="notice" id="reminderStatus" aria-live="polite">Choose a time. Reminders appear while the app is open or running in the background; a fully closed phone is not guaranteed.</p>
+</section>
+
+<section class="card">
+ <h2>💾 Progress backup</h2>
+ <p class="notice">Progress is saved on this phone. Copy a backup code before clearing browser data or changing phones.</p>
+ <div class="actions"><button class="secondary" id="exportBtn">Copy backup code</button><button class="secondary" id="importBtn">Restore from code</button></div>
+ <textarea id="backup" placeholder="Backup code appears here. Paste a code here to restore." aria-label="Backup code"></textarea>
+ <p class="notice" id="backupStatus" aria-live="polite"></p>
+</section>
+
+<section class="card">
+ <h2>📴 Offline-ready</h2>
+ <p class="notice">The dashboard, streak and progress work offline after the first online visit. YouTube lessons need internet.</p>
+</section>
+<footer>ARADHY'S CHESS QUEST • BUILD YOUR SKILL, ONE MOVE AT A TIME</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>fmt(new Date());
+const DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let watched=[...new Set(read('aradhy-chess-watched',[]).filter(x=>DATE_RE.test(x)))];
+let settings=Object.assign({time:'19:00'},read('chessos-settings',{}));
+$('#reminderTime').value=settings.time;
+
+const RANKS=['Pawn','Knight','Bishop','Rook','Queen','King'];
+const PIECES=['♟','♞','♝','♜','♛','♚'];
+
+function streakNow(){
+ const c=new Date();
+ if(!watched.includes(fmt(c)))c.setDate(c.getDate()-1); // streak stays alive until today ends
+ let n=0;
+ while(watched.includes(fmt(c))){n++;c.setDate(c.getDate()-1)}
+ return n;
+}
+function bestStreak(){
+ let best=0,run=0,prev=null;
+ for(const s of [...watched].sort()){
+  const t=new Date(s+'T12:00:00');
+  run=(prev&&Math.round((t-prev)/864e5)===1)?run+1:1;
+  best=Math.max(best,run);prev=t;
+ }
+ return best;
+}
+function weekStrip(){
+ const el=$('#week');el.innerHTML='';let c=0;
+ for(let i=6;i>=0;i--){
+  const d=new Date();d.setDate(d.getDate()-i);
+  const done=watched.includes(fmt(d));if(done)c++;
+  const li=document.createElement('li');
+  li.className=(done?'done ':'')+(i===0?'today':'');
+  const dot=document.createElement('span');dot.className='dot';dot.textContent=done?'♞':'';
+  const dl=document.createElement('span');dl.className='dl';
+  dl.textContent=i===0?'Today':d.toLocaleDateString('en-US',{weekday:'short'});
+  li.append(dot,dl);el.appendChild(li);
+ }
+ return c;
+}
+function badges(n,best){
+ const list=[
+  ['♟','First move','Watch 1 video',n>=1],
+  ['🔥','3-day streak','3 days in a row',best>=3],
+  ['⚡','7-day streak','7 days in a row',best>=7],
+  ['🛡️','14-day streak','14 days in a row',best>=14],
+  ['♛','Queen rank','Watch 20 videos',n>=20],
+  ['👑','Quest complete','Watch 30 videos',n>=30]
+ ];
+ const box=$('#badges');box.innerHTML='';let got=0;
+ for(const [ic,name,hint,ok] of list){
+  if(ok)got++;
+  const d=document.createElement('div');d.className='badge'+(ok?' on':'');
+  const i=document.createElement('div');i.className='ic';i.textContent=ic;
+  const b=document.createElement('b');b.textContent=name;
+  const s=document.createElement('span');s.textContent=ok?'Unlocked':hint;
+  d.append(i,b,s);box.appendChild(d);
+ }
+ $('#badgeCount').textContent=got+' / '+list.length;
+}
+function reminderPassed(){
+ const [h,m]=settings.time.split(':').map(Number),now=new Date();
+ return now.getHours()*60+now.getMinutes()>=h*60+m;
+}
+function render(msg){
+ const n=watched.length,streak=streakNow(),best=bestStreak(),xp=n*100;
+ const rank=Math.min(5,Math.floor(n/5));
+ $('#streak').textContent=streak+' '+(streak===1?'day':'days');
+ $('#xp').textContent=xp;
+ $('#daysDone').textContent=n;
+ $('#sBest').textContent=best;$('#sTotal').textContent=n;
+ $('#sWeek').textContent=weekStrip()+'/7';
+ const into=rank===5?5:n%5;
+ $('#progress').style.width=(rank===5?100:into/5*100)+'%';
+ $('#rankNext').textContent=rank===5?'Top rank reached':(5-into)+' more video'+(5-into===1?'':'s')+' to '+RANKS[rank+1];
+ $('#level').textContent=PIECES[rank]+' '+RANKS[rank]+' • Level '+(rank+1);
+ $('#challengeBar').style.width=Math.min(100,n/30*100)+'%';
+ $('#questText').textContent=n>=30?'Quest complete! Keep watching to grow your streak and XP.':'Each completed video earns 100 XP. Reach 5 videos for Knight, 10 for Bishop, 15 for Rook, 20 for Queen, 25 for King.';
+ $('#dateLabel').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ const done=watched.includes(today());
+ $('#videoText').textContent=done?'Lesson #'+n+' complete':'Next lesson: playlist video #'+(n+1);
+ $('#watched').disabled=done;
+ $('#watched').textContent=done?'✓ Video completed today':'✓ I watched today’s video';
+ let text,cls='notice';
+ if(msg){text=msg;cls='notice success'}
+ else if(done){text='Nice work, Aradhy! Today’s video is recorded. Your streak is safe.';cls='notice success'}
+ else if(reminderPassed()){text='Your lesson is waiting, Aradhy. Watch it today to keep your streak.'}
+ else text='Today’s lesson is waiting for you, Aradhy.';
+ $('#watchStatus').textContent=text;$('#watchStatus').className=cls;
+ badges(n,best);
+}
+
+/* watch + confirm */
+$('#watched').onclick=()=>{if(watched.includes(today()))return;$('#confirm').hidden=false;$('#yes').focus()};
+$('#no').onclick=()=>{$('#confirm').hidden=true;$('#watched').focus()};
+$('#yes').onclick=()=>{
+ const t=today();if(watched.includes(t)){$('#confirm').hidden=true;return}
+ const before=Math.min(5,Math.floor(watched.length/5));
+ watched.push(t);save('aradhy-chess-watched',watched);
+ $('#confirm').hidden=true;
+ const after=Math.min(5,Math.floor(watched.length/5));
+ render(after>before?'Rank up! You are now a '+RANKS[after]+'. +100 XP':'+100 XP earned. Streak saved!');
+ celebrate();
+};
+function celebrate(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const r=$('#watched').getBoundingClientRect(),x0=r.left+r.width/2,y0=r.top+r.height/2;
+ const cols=['#43a5ff','#42dfa0','#ffd166','#f3f8ff'];
+ for(let i=0;i<26;i++){
+  const p=document.createElement('div');p.className='px';
+  const a=Math.random()*Math.PI*2,d=60+Math.random()*110;
+  p.style.cssText='left:'+x0+'px;top:'+y0+'px;background:'+cols[i%4]+';--x:'+Math.cos(a)*d+'px;--y:'+(Math.sin(a)*d-30)+'px;--r:'+(Math.random()*360)+'deg';
+  document.body.appendChild(p);setTimeout(()=>p.remove(),1200);
+ }
+ const t=document.createElement('div');t.className='xpPop';t.textContent='+100 XP';
+ t.style.left=(x0-40)+'px';t.style.top=(y0-30)+'px';document.body.appendChild(t);setTimeout(()=>t.remove(),1300);
+}
+
+/* reminders */
+async function notify(title,body){
+ try{
+  if(!('Notification'in window)||Notification.permission!=='granted')return false;
+  const reg=('serviceWorker'in navigator)?await navigator.serviceWorker.getRegistration():null;
+  if(reg){await reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:'chess-daily'});return true}
+  new Notification(title,{body,icon:'icon-192.png'});return true;
+ }catch{return false}
+}
+$('#saveReminder').onclick=()=>{
+ settings.time=$('#reminderTime').value||'19:00';save('chessos-settings',settings);
+ $('#reminderStatus').textContent='Saved: daily reminder at '+settings.time+'.';schedule();render();
+};
+$('#enableNotif').onclick=async()=>{
+ if(!('Notification'in window)){$('#reminderStatus').textContent='This browser does not support notifications.';return}
+ const p=await Notification.requestPermission();
+ $('#reminderStatus').textContent=p==='granted'?'Notifications are on.':p==='denied'?'Notifications are blocked. Turn them on in Chrome site settings.':'Notifications are not enabled yet.';
+};
+$('#testNotif').onclick=async()=>{
+ const ok=await notify('♟ Chess time, Aradhy!','Your next chess lesson is ready. Open Chess Quest.');
+ $('#reminderStatus').textContent=ok?'Test reminder sent.':'Tap “Enable notifications” first, then try again.';
+};
+let timer=null;
+function schedule(){
+ clearTimeout(timer);
+ const [h,m]=settings.time.split(':').map(Number),now=new Date(),at=new Date();
+ at.setHours(h,m,0,0);if(at<=now)at.setDate(at.getDate()+1);
+ timer=setTimeout(()=>{
+  if(!watched.includes(today()))notify('♟ Daily Chess Lesson','Aradhy, it’s time for your next chess video!');
+  schedule();render();
+ },at-now);
+}
+
+/* install + network */
+let dip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('#install').hidden=false});
+$('#install').onclick=async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;$('#install').hidden=true};
+function net(){const p=$('#net');if(navigator.onLine){p.textContent='✦ Premium mode';p.className='pill'}else{p.textContent='Offline • progress saved';p.className='pill off'}}
+addEventListener('online',net);addEventListener('offline',net);net();
+
+/* backup */
+$('#exportBtn').onclick=async()=>{
+ const code=btoa(JSON.stringify({v:1,watched,settings}));$('#backup').value=code;
+ try{await navigator.clipboard.writeText(code);$('#backupStatus').textContent='Backup code copied. Keep it somewhere safe.'}
+ catch{$('#backupStatus').textContent='Copy the code above and keep it somewhere safe.'}
+};
+$('#importBtn').onclick=()=>{
+ try{
+  const o=JSON.parse(atob($('#backup').value.trim()));
+  const w=(Array.isArray(o.watched)?o.watched:[]).filter(x=>typeof x==='string'&&DATE_RE.test(x));
+  if(!w.length)throw 0;
+  watched=[...new Set([...watched,...w])];save('aradhy-chess-watched',watched);
+  $('#backupStatus').textContent='Restored '+w.length+' lesson days.';render();
+ }catch{$('#backupStatus').textContent='That code is not valid. Copy the full code and try again.'}
+};
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();schedule()}});
+render();schedule();
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
